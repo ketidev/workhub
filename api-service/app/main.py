@@ -16,8 +16,14 @@ def root():
     }
 
 
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy"
-    }
+
+from app.controllers.ticket_controller import router as ticket_router
+
+
+app = FastAPI(
+    title="WorkHub API",
+    description="Ticket Management System API",
+    version="1.0.0"
+)
+
+app.include_router(ticket_router)
