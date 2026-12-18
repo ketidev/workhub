@@ -3,3 +3,4 @@ web-client/node-modules
 __pycache__/
 *.py[cod]
 api-service/__pycache__
+api-service/.env

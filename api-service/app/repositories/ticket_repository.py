@@ -1,7 +1,7 @@
 from uuid import uuid4
 from datetime import datetime, timezone
 
-from app.models.ticket import TicketStatus, TicketCreate
+from app.models.ticket import TicketCreate
 
 class TicketRepository:
     def __init__(self):
@@ -12,7 +12,6 @@ class TicketRepository:
             ticket = {
                 "id": uuid4(),
                 **ticket_data.model_dump(),
-                "status": TicketStatus.OPEN,
                 "created_at": datetime.now(timezone.utc),
                 "updated_at": datetime.now(timezone.utc)
             }
