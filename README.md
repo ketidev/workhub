@@ -6,14 +6,15 @@ WorkHub is a ticket management application built with Next.js and Python.
 
 - Python 3.11+
 - Node.js (LTS)
+- npm
 - Git
 
-## Backend Setup
+## Backend
 
 ### 1. Navigate to the API directory
 
 ```bash
-cd workhub-api
+cd api-service
 ```
 
 ### 2. Create virtual environment
@@ -49,9 +50,44 @@ Once the server is running:
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 
-## Frontend Setup
+## Frontend
 
-Coming soon.
+## Tech Stack
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+
+## Getting Started
+
+### 1. Navigate to the frontend directory
+
+```bash
+cd web-client
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Docker Setup
 
