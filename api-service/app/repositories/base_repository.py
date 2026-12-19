@@ -224,3 +224,25 @@ class BaseRepository(Generic[T]):
         except Exception:
             logger.exception("%s.update failed", self.table_name)
             raise
+
+
+    def delete(self, record_id: UUID) -> bool:
+
+        query = sql.SQL(
+            "DELETE FROM {} WHERE id = {} RETURNING id"
+        ).format(
+            sql.Identifier(self.table_name),
+            sql.Placeholder()
+        )
+
+        try:
+            with get_connection() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(query, (record_id,))
+                    result = cursor.fetchone()
+
+                    return result is not None
+
+        except Exception:
+            logger.exception("%s.delete failed", self.table_name)
+            raise

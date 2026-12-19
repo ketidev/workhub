@@ -132,3 +132,33 @@ def update_ticket(
         ),
         data=ticket
     )
+
+
+
+@router.delete(
+    "/{ticket_id}",
+    response_model=ApiResponse[None],
+    status_code=status.HTTP_200_OK
+)
+def delete_ticket(ticket_id: UUID) -> ApiResponse[None]:
+
+    deleted = ticket_service.delete_ticket(ticket_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=ResponseFactory.create(
+                ResponseMessage.NOT_FOUND,
+                __name__
+            )
+        )
+
+    return ApiResponse(
+        success=True,
+        error=False,
+        message=ResponseFactory.create(
+            ResponseMessage.DELETED,
+            __name__
+        ),
+        data=None
+    )

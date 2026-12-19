@@ -60,3 +60,7 @@ class TicketService:
             record_id=ticket_id,
             update_data=update_data
         )
+
+
+    def delete_ticket(self, ticket_id: UUID) -> bool:
+        return self.ticket_repository.delete(ticket_id)
