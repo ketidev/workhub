@@ -57,9 +57,18 @@ class BaseRepository(Generic[T]):
             logger.exception("%s.create failed", self.table_name)
             raise
 
-    def get_all(self, search: str | None = None) -> list[T]:
+    def get_all(
+        self,
+        search: str | None = None,
+        page: int | None = None,
+        limit: int | None = None
+    ) -> tuple[list[T], int]:
 
         query = sql.SQL("SELECT * FROM {}").format(
+            sql.Identifier(self.table_name)
+        )
+
+        count_query = sql.SQL("SELECT COUNT(*) FROM {}").format(
             sql.Identifier(self.table_name)
         )
 
@@ -74,22 +83,41 @@ class BaseRepository(Generic[T]):
                 for field in self.search_fields
             ]
 
-            query += sql.SQL(" WHERE ({})").format(
+            where_clause = sql.SQL(" WHERE ({})").format(
                 sql.SQL(" OR ").join(conditions)
             )
+
+            query += where_clause
+            count_query += where_clause
 
             params = [f"%{search}%"] * len(self.search_fields)
 
         try:
             with get_connection() as connection:
                 with connection.cursor(row_factory=dict_row) as cursor:
+
+                    cursor.execute(count_query, params)
+                    total = cursor.fetchone()["count"]
+
+                    if page is not None and limit is not None:
+                        offset = (page - 1) * limit
+
+                        query += sql.SQL(" LIMIT {} OFFSET {}").format(
+                            sql.Placeholder(),
+                            sql.Placeholder()
+                        )
+
+                        params.extend([limit, offset])
+
                     cursor.execute(query, params)
                     results = cursor.fetchall()
 
-                    return [
+                    items = [
                         self.response_model.model_validate(row)
                         for row in results
                     ]
+
+                    return items, total
 
         except Exception:
             logger.exception("%s.get_all failed", self.table_name)

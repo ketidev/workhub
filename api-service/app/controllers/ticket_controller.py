@@ -40,9 +40,16 @@ def create_ticket(
     status_code=status.HTTP_200_OK
 )
 def get_all_tickets(
-    search: str | None = Query(default=None)
+    search: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=10, ge=1, le=100)
 ) -> ApiResponse[PaginatedResponse[TicketResponse]]:
-    tickets = ticket_service.get_all_tickets(search=search)
+
+    tickets = ticket_service.get_all_tickets(
+        search=search,
+        page=page,
+        limit=limit
+    )
 
     return ApiResponse(
         success=True,
