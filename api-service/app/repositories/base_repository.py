@@ -1,4 +1,5 @@
 import logging
+from re import search
 from typing import TypeVar, Generic
 from uuid import UUID
 
@@ -8,6 +9,10 @@ from pydantic import BaseModel
 
 from app.config.database import get_connection
 
+from app.repositories.query_builder import (
+    apply_search,
+    apply_pagination
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +32,7 @@ class BaseRepository(Generic[T]):
         self.response_model = response_model
         self.search_fields = search_fields or []
 
-    def create(self, data: dict) -> T:
+    def create(self, data: dict[str, object]) -> T:
 
         columns = [
             sql.Identifier(column)
@@ -58,44 +63,6 @@ class BaseRepository(Generic[T]):
             logger.exception("%s.create failed", self.table_name)
             raise
 
-    def _apply_search(self, query, search: str | None):
-        if not search or not self.search_fields:
-            return query, []
-
-        conditions = [
-            sql.SQL("{} ILIKE {}").format(
-                sql.Identifier(field),
-                sql.Placeholder()
-            )
-            for field in self.search_fields
-        ]
-
-        query += sql.SQL(" WHERE ({})").format(
-            sql.SQL(" OR ").join(conditions)
-        )
-
-        params = [f"%{search}%"] * len(self.search_fields)
-
-        return query, params
-
-    def _apply_pagination(
-        self,
-        query,
-        page: int | None,
-        limit: int | None
-    ):
-        if page is None or limit is None:
-            return query, []
-
-        offset = (page - 1) * limit
-
-        query += sql.SQL(" LIMIT {} OFFSET {}").format(
-            sql.Placeholder(),
-            sql.Placeholder()
-        )
-
-        return query, [limit, offset]
-
     def get_list(
         self,
         search: str | None = None,
@@ -111,8 +78,15 @@ class BaseRepository(Generic[T]):
             sql.Identifier(self.table_name)
         )
 
-        query, search_params = self._apply_search(query, search)
-        count_query, _ = self._apply_search(count_query, search)
+        query, search_params = apply_search(
+            query, search, self.search_fields
+        )
+
+        query += sql.SQL(" ORDER BY created_at DESC")
+
+        count_query, _ = apply_search(
+            count_query, search, self.search_fields
+        )
 
         try:
             with get_connection() as connection:
@@ -121,7 +95,7 @@ class BaseRepository(Generic[T]):
                     cursor.execute(count_query, search_params)
                     total = cursor.fetchone()["count"]
 
-                    query, pagination_params = self._apply_pagination(
+                    query, pagination_params = apply_pagination(
                         query, page, limit
                     )
 
