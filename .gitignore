@@ -1,6 +1,7 @@
 api-service/venv
-web-client/node-modules
+web-client/node_modules
 __pycache__/
 *.py[cod]
 api-service/__pycache__
 api-service/.env
+api-service/node_modules
