@@ -57,7 +57,45 @@ class BaseRepository(Generic[T]):
             logger.exception("%s.create failed", self.table_name)
             raise
 
-    def get_all(
+    def _apply_search(self, query, search: str | None):
+        if not search or not self.search_fields:
+            return query, []
+
+        conditions = [
+            sql.SQL("{} ILIKE {}").format(
+                sql.Identifier(field),
+                sql.Placeholder()
+            )
+            for field in self.search_fields
+        ]
+
+        query += sql.SQL(" WHERE ({})").format(
+            sql.SQL(" OR ").join(conditions)
+        )
+
+        params = [f"%{search}%"] * len(self.search_fields)
+
+        return query, params
+
+    def _apply_pagination(
+        self,
+        query,
+        page: int | None,
+        limit: int | None
+    ):
+        if page is None or limit is None:
+            return query, []
+
+        offset = (page - 1) * limit
+
+        query += sql.SQL(" LIMIT {} OFFSET {}").format(
+            sql.Placeholder(),
+            sql.Placeholder()
+        )
+
+        return query, [limit, offset]
+
+    def get_list(
         self,
         search: str | None = None,
         page: int | None = None,
@@ -72,44 +110,25 @@ class BaseRepository(Generic[T]):
             sql.Identifier(self.table_name)
         )
 
-        params = []
-
-        if search and self.search_fields:
-            conditions = [
-                sql.SQL("{} ILIKE {}").format(
-                    sql.Identifier(field),
-                    sql.Placeholder()
-                )
-                for field in self.search_fields
-            ]
-
-            where_clause = sql.SQL(" WHERE ({})").format(
-                sql.SQL(" OR ").join(conditions)
-            )
-
-            query += where_clause
-            count_query += where_clause
-
-            params = [f"%{search}%"] * len(self.search_fields)
+        query, search_params = self._apply_search(query, search)
+        count_query, _ = self._apply_search(count_query, search)
 
         try:
             with get_connection() as connection:
                 with connection.cursor(row_factory=dict_row) as cursor:
 
-                    cursor.execute(count_query, params)
+                    cursor.execute(count_query, search_params)
                     total = cursor.fetchone()["count"]
 
-                    if page is not None and limit is not None:
-                        offset = (page - 1) * limit
+                    query, pagination_params = self._apply_pagination(
+                        query, page, limit
+                    )
 
-                        query += sql.SQL(" LIMIT {} OFFSET {}").format(
-                            sql.Placeholder(),
-                            sql.Placeholder()
-                        )
+                    cursor.execute(
+                        query,
+                        search_params + pagination_params
+                    )
 
-                        params.extend([limit, offset])
-
-                    cursor.execute(query, params)
                     results = cursor.fetchall()
 
                     items = [
@@ -120,5 +139,5 @@ class BaseRepository(Generic[T]):
                     return items, total
 
         except Exception:
-            logger.exception("%s.get_all failed", self.table_name)
-            raise
+            logger.exception("%s.get_list failed", self.table_name)
+            raise        

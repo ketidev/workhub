@@ -15,15 +15,18 @@ class TicketService:
     def get_all_tickets(
         self,
         search: str | None = None,
-        page: int = 1,
-        limit: int = 10
-    ) -> PaginatedResponse[TicketResponse]:
+        page: int | None = None,
+        limit: int | None = None
+    ) -> list[TicketResponse] | PaginatedResponse[TicketResponse]:
 
-        items, total = self.ticket_repository.get_all(
+        items, total = self.ticket_repository.get_list(
             search=search,
             page=page,
             limit=limit
         )
+
+        if page is None or limit is None:
+            return items
 
         return PaginatedResponse(
             items=items,

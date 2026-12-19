@@ -36,14 +36,18 @@ def create_ticket(
 
 @router.get(
     "",
-    response_model=ApiResponse[PaginatedResponse[TicketResponse]],
+    response_model=ApiResponse[
+        list[TicketResponse] | PaginatedResponse[TicketResponse]
+    ],
     status_code=status.HTTP_200_OK
 )
 def get_all_tickets(
     search: str | None = Query(default=None),
-    page: int = Query(default=1, ge=1),
-    limit: int = Query(default=10, ge=1, le=100)
-) -> ApiResponse[PaginatedResponse[TicketResponse]]:
+    page: int | None = Query(default=None, ge=1),
+    limit: int | None = Query(default=None, ge=1, le=100)
+) -> ApiResponse[
+    list[TicketResponse] | PaginatedResponse[TicketResponse]
+]:
 
     tickets = ticket_service.get_all_tickets(
         search=search,
