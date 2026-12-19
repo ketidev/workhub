@@ -3,7 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
-from app.models.ticket import TicketStatus, TicketPriority
+from app.models.enums.priority import PriorityEnum
+from app.models.enums.status import StatusEnum
 
 
 class TicketSchema(BaseModel):
@@ -31,12 +32,12 @@ class TicketSchema(BaseModel):
 
     customer_email: EmailStr
 
-    status: TicketStatus = Field(
-        default=TicketStatus.OPEN,
+    status: StatusEnum = Field(
+        default=StatusEnum.OPEN,
         description="The current status of the ticket."
     )
 
-    priority: TicketPriority
+    priority: PriorityEnum
 
     created_at: datetime
 
