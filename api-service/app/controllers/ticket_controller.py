@@ -5,7 +5,8 @@ from app.schemas.api_response import ApiResponse
 from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.response import TicketResponse
 from app.services.ticket_service import TicketService
-
+from app.core.response.response_factory import ResponseFactory
+from app.models.enums.response_messages import ResponseMessage
 
 router = APIRouter(tags=["Tickets"])
 
@@ -26,6 +27,9 @@ def create_ticket(
     return ApiResponse(
         success=True,
         error=False,
-        message="Created successfully",
+       message=ResponseFactory.create(
+            ResponseMessage.CREATED,
+            __name__
+        ),
         data=ticket
     )
