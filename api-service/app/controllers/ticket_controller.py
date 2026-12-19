@@ -1,5 +1,6 @@
+from uuid import UUID
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, status, HTTPException
 
 from app.schemas.api_response import ApiResponse, PaginatedResponse
 from app.models.ticket.request import TicketCreateRequest
@@ -41,6 +42,7 @@ def create_ticket(
     ],
     status_code=status.HTTP_200_OK
 )
+
 def get_all_tickets(
     search: str | None = Query(default=None),
     page: int | None = Query(default=None, ge=1),
@@ -63,4 +65,31 @@ def get_all_tickets(
             __name__
         ),
         data=tickets
+    )
+
+@router.get(
+    "/{ticket_id}",
+    response_model=ApiResponse[TicketResponse],
+    status_code=status.HTTP_200_OK
+)
+def get_ticket_by_id(
+    ticket_id: UUID
+) -> ApiResponse[TicketResponse]:
+
+    ticket = ticket_service.get_ticket_by_id(ticket_id)
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ticket not found"
+        )
+
+    return ApiResponse(
+        success=True,
+        error=False,
+        message=ResponseFactory.create(
+            ResponseMessage.RETRIEVED,
+            __name__
+        ),
+        data=ticket
     )

@@ -1,5 +1,6 @@
 import logging
 from typing import TypeVar, Generic
+from uuid import UUID
 
 from psycopg import sql
 from psycopg.rows import dict_row
@@ -141,3 +142,28 @@ class BaseRepository(Generic[T]):
         except Exception:
             logger.exception("%s.get_list failed", self.table_name)
             raise        
+
+    def get_by_id(self, record_id: UUID) -> T | None:
+
+        query = sql.SQL(
+            "SELECT * FROM {} WHERE id = {}"
+        ).format(
+            sql.Identifier(self.table_name),
+            sql.Placeholder()
+        )
+
+        try:
+            with get_connection() as connection:
+                with connection.cursor(row_factory=dict_row) as cursor:
+
+                    cursor.execute(query, (record_id,))
+                    result = cursor.fetchone()
+
+                    if result is None:
+                        return None
+
+                    return self.response_model.model_validate(result)
+
+        except Exception:
+            logger.exception("%s.get_by_id failed", self.table_name)
+            raise

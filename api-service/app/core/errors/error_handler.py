@@ -88,7 +88,7 @@ async def http_exception_handler(
         status_code=exc.status_code,
         content=ErrorResponse.create(
             error_code=error_code,
-            message=ErrorResponse.get_message(error_code)
+            message=exc.detail or ErrorResponse.get_message(error_code)
         )
     )
 

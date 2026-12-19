@@ -1,4 +1,7 @@
 from app.repositories.ticket_repository import TicketRepository
+from uuid import UUID
+
+from app.repositories.ticket_repository import TicketRepository
 from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.response import TicketResponse
 from app.schemas.api_response import PaginatedResponse
@@ -35,3 +38,6 @@ class TicketService:
             limit=limit,
             total_pages=(total + limit - 1) // limit
         )
+
+    def get_ticket_by_id(self, ticket_id: UUID) -> TicketResponse | None:
+     return self.ticket_repository.get_by_id(ticket_id)
