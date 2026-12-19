@@ -168,13 +168,6 @@ class BaseRepository(Generic[T]):
             logger.exception("%s.get_by_id failed", self.table_name)
             raise
 
-    def _prepare_update_data(self, update_data: dict) -> dict:
-        return {
-            key: value
-            for key, value in update_data.items()
-            if value is not None
-        }
-
     def _build_update_query(self, update_data: dict):
         fields = [
             sql.SQL("{} = {}").format(
@@ -199,8 +192,6 @@ class BaseRepository(Generic[T]):
         record_id: UUID,
         update_data: dict
     ) -> T | None:
-
-        update_data = self._prepare_update_data(update_data)
 
         if not update_data:
             return self.get_by_id(record_id)

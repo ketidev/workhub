@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, status, HTTPException
 
-from app.schemas.api_response import ApiResponse, PaginatedResponse
+from app.models.api_response import ApiResponse, PaginatedResponse
 from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.request import TicketUpdateRequest
 from app.models.ticket.response import TicketResponse

@@ -4,7 +4,7 @@ from uuid import UUID
 from app.repositories.ticket_repository import TicketRepository
 from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.response import TicketResponse
-from app.schemas.api_response import PaginatedResponse
+from app.models.api_response import PaginatedResponse
 
 from app.models.ticket.request import TicketUpdateRequest
 from app.models.ticket.response import TicketResponse
@@ -16,7 +16,6 @@ class TicketService:
     def create_ticket(self, data: TicketCreateRequest) -> TicketResponse:
         data = data.model_dump(mode="json")
         return self.ticket_repository.create(data)
-
 
     def get_all_tickets(
         self,
@@ -49,16 +48,13 @@ class TicketService:
         self,
         ticket_id: UUID,
         ticket_data: TicketUpdateRequest
-    ) -> TicketResponse | None:
+    ) -> TicketResponse:
 
-        update_data = ticket_data.model_dump(
-            exclude_unset=True,
-            exclude_none=True
-        )
+        update_data = ticket_data.model_dump(exclude_unset=True)
 
         return self.ticket_repository.update(
-            record_id=ticket_id,
-            update_data=update_data
+            ticket_id,
+            update_data
         )
 
 
