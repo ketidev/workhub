@@ -9,3 +9,10 @@ class ApiResponse(BaseModel, Generic[T]):
     error: bool
     message: str
     data: T | None = None
+
+class PaginatedResponse(BaseModel, Generic[T]):
+    items: list[T]
+    total: int
+    page: int
+    limit: int
+    total_pages: int

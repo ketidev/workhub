@@ -18,10 +18,13 @@ class BaseRepository(Generic[T]):
     def __init__(
         self,
         table_name: str,
-        response_model: type[T]
+        response_model: type[T],
+        search_fields: list[str] | None = None
+
     ):
         self.table_name = table_name
         self.response_model = response_model
+        self.search_fields = search_fields or []
 
     def create(self, data: dict) -> T:
 
@@ -52,4 +55,42 @@ class BaseRepository(Generic[T]):
 
         except Exception:
             logger.exception("%s.create failed", self.table_name)
+            raise
+
+    def get_all(self, search: str | None = None) -> list[T]:
+
+        query = sql.SQL("SELECT * FROM {}").format(
+            sql.Identifier(self.table_name)
+        )
+
+        params = []
+
+        if search and self.search_fields:
+            conditions = [
+                sql.SQL("{} ILIKE {}").format(
+                    sql.Identifier(field),
+                    sql.Placeholder()
+                )
+                for field in self.search_fields
+            ]
+
+            query += sql.SQL(" WHERE ({})").format(
+                sql.SQL(" OR ").join(conditions)
+            )
+
+            params = [f"%{search}%"] * len(self.search_fields)
+
+        try:
+            with get_connection() as connection:
+                with connection.cursor(row_factory=dict_row) as cursor:
+                    cursor.execute(query, params)
+                    results = cursor.fetchall()
+
+                    return [
+                        self.response_model.model_validate(row)
+                        for row in results
+                    ]
+
+        except Exception:
+            logger.exception("%s.get_all failed", self.table_name)
             raise

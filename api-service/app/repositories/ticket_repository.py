@@ -7,5 +7,6 @@ class TicketRepository(BaseRepository[TicketResponse]):
     def __init__(self):
         super().__init__(
             table_name="tickets",
-            response_model=TicketResponse
+            response_model=TicketResponse,
+            search_fields=["title", "description", "customer_name"]
         )

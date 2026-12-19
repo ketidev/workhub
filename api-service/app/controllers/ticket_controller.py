@@ -1,7 +1,7 @@
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 
-from app.schemas.api_response import ApiResponse
+from app.schemas.api_response import ApiResponse, PaginatedResponse
 from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.response import TicketResponse
 from app.services.ticket_service import TicketService
@@ -32,4 +32,24 @@ def create_ticket(
             __name__
         ),
         data=ticket
+    )
+
+@router.get(
+    "",
+    response_model=ApiResponse[PaginatedResponse[TicketResponse]],
+    status_code=status.HTTP_200_OK
+)
+def get_all_tickets(
+    search: str | None = Query(default=None)
+) -> ApiResponse[PaginatedResponse[TicketResponse]]:
+    tickets = ticket_service.get_all_tickets(search=search)
+
+    return ApiResponse(
+        success=True,
+        error=False,
+        message=ResponseFactory.create(
+            ResponseMessage.LIST_RETRIEVED,
+            __name__
+        ),
+        data=tickets
     )
