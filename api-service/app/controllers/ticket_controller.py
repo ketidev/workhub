@@ -1,5 +1,5 @@
-from fastapi import APIRouter, status
 
+from fastapi import APIRouter, status
 
 from app.schemas.api_response import ApiResponse
 from app.models.ticket.request import TicketCreateRequest
@@ -7,10 +7,7 @@ from app.models.ticket.response import TicketResponse
 from app.services.ticket_service import TicketService
 
 
-router = APIRouter(
-    prefix="/api/tickets",
-    tags=["Tickets"]
-)
+router = APIRouter(tags=["Tickets"])
 
 ticket_service = TicketService()
 
@@ -20,7 +17,9 @@ ticket_service = TicketService()
     response_model=ApiResponse[TicketResponse],
     status_code=status.HTTP_201_CREATED
 )
-def create_ticket(ticket_data: TicketCreateRequest) -> ApiResponse[TicketResponse]:
+def create_ticket(
+    ticket_data: TicketCreateRequest
+) -> ApiResponse[TicketResponse]:
 
     ticket = ticket_service.create_ticket(ticket_data)
 
