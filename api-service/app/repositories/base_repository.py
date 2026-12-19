@@ -1,5 +1,4 @@
 import logging
-from re import search
 from typing import TypeVar, Generic
 from uuid import UUID
 
@@ -25,12 +24,15 @@ class BaseRepository(Generic[T]):
         self,
         table_name: str,
         response_model: type[T],
-        search_fields: list[str] | None = None
-
+        search_fields: list[str] | None = None,
+        order_by: str = "created_at",
+        order_direction: str = "DESC"
     ):
         self.table_name = table_name
         self.response_model = response_model
         self.search_fields = search_fields or []
+        self.order_by = order_by
+        self.order_direction = order_direction
 
     def create(self, data: dict[str, object]) -> T:
 
@@ -82,7 +84,10 @@ class BaseRepository(Generic[T]):
             query, search, self.search_fields
         )
 
-        query += sql.SQL(" ORDER BY created_at DESC")
+        query += sql.SQL(" ORDER BY {} {}").format(
+            sql.Identifier(self.order_by),
+            sql.SQL(self.order_direction)
+        )
 
         count_query, _ = apply_search(
             count_query, search, self.search_fields
@@ -142,7 +147,7 @@ class BaseRepository(Generic[T]):
             logger.exception("%s.get_by_id failed", self.table_name)
             raise
 
-    def _build_update_query(self, update_data: dict):
+    def _build_update_query(self, update_data: dict[str, object]):
         fields = [
             sql.SQL("{} = {}").format(
                 sql.Identifier(key),
@@ -164,7 +169,7 @@ class BaseRepository(Generic[T]):
     def update(
         self,
         record_id: UUID,
-        update_data: dict
+        update_data: dict[str, object]
     ) -> T | None:
 
         if not update_data:
@@ -189,7 +194,6 @@ class BaseRepository(Generic[T]):
         except Exception:
             logger.exception("%s.update failed", self.table_name)
             raise
-
 
     def delete(self, record_id: UUID) -> bool:
 

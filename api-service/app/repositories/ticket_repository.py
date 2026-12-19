@@ -8,5 +8,7 @@ class TicketRepository(BaseRepository[TicketResponse]):
         super().__init__(
             table_name="tickets",
             response_model=TicketResponse,
-            search_fields=["title", "description", "customer_name"]
+            search_fields=["title", "description", "customer_name"],
+            order_by="created_at",
+            order_direction="DESC"
         )
