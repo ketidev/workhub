@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query, status, HTTPException
 
 from app.schemas.api_response import ApiResponse, PaginatedResponse
 from app.models.ticket.request import TicketCreateRequest
+from app.models.ticket.request import TicketUpdateRequest
 from app.models.ticket.response import TicketResponse
 from app.services.ticket_service import TicketService
 from app.core.response.response_factory import ResponseFactory
@@ -93,6 +94,40 @@ def get_ticket_by_id(
         error=False,
         message=ResponseFactory.create(
             ResponseMessage.RETRIEVED,
+            __name__
+        ),
+        data=ticket
+    )
+
+@router.patch(
+    "/{ticket_id}",
+    response_model=ApiResponse[TicketResponse],
+    status_code=status.HTTP_200_OK
+)
+def update_ticket(
+    ticket_id: UUID,
+    ticket_data: TicketUpdateRequest
+) -> ApiResponse[TicketResponse]:
+
+    ticket = ticket_service.update_ticket(
+        ticket_id,
+        ticket_data
+    )
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=ResponseFactory.create(
+                ResponseMessage.NOT_FOUND,
+                __name__
+            )
+        )
+
+    return ApiResponse(
+        success=True,
+        error=False,
+        message=ResponseFactory.create(
+            ResponseMessage.UPDATED,
             __name__
         ),
         data=ticket

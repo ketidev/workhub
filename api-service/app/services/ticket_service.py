@@ -6,6 +6,9 @@ from app.models.ticket.request import TicketCreateRequest
 from app.models.ticket.response import TicketResponse
 from app.schemas.api_response import PaginatedResponse
 
+from app.models.ticket.request import TicketUpdateRequest
+from app.models.ticket.response import TicketResponse
+
 class TicketService:
     def __init__(self):
         self.ticket_repository = TicketRepository()
@@ -41,3 +44,19 @@ class TicketService:
 
     def get_ticket_by_id(self, ticket_id: UUID) -> TicketResponse | None:
      return self.ticket_repository.get_by_id(ticket_id)
+
+    def update_ticket(
+        self,
+        ticket_id: UUID,
+        ticket_data: TicketUpdateRequest
+    ) -> TicketResponse | None:
+
+        update_data = ticket_data.model_dump(
+            exclude_unset=True,
+            exclude_none=True
+        )
+
+        return self.ticket_repository.update(
+            record_id=ticket_id,
+            update_data=update_data
+        )

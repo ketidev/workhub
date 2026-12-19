@@ -8,3 +8,10 @@ class TicketCreateRequest(BaseModel):
     customer_name: str
     customer_email: EmailStr
     priority: PriorityEnum
+
+class TicketUpdateRequest(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    customer_name: str | None = None
+    customer_email: EmailStr | None = None
+    priority: PriorityEnum | None = None

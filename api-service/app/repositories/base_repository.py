@@ -167,3 +167,60 @@ class BaseRepository(Generic[T]):
         except Exception:
             logger.exception("%s.get_by_id failed", self.table_name)
             raise
+
+    def _prepare_update_data(self, update_data: dict) -> dict:
+        return {
+            key: value
+            for key, value in update_data.items()
+            if value is not None
+        }
+
+    def _build_update_query(self, update_data: dict):
+        fields = [
+            sql.SQL("{} = {}").format(
+                sql.Identifier(key),
+                sql.Placeholder()
+            )
+            for key in update_data
+        ]
+
+        query = sql.SQL(
+            "UPDATE {} SET {} WHERE id = {} RETURNING *"
+        ).format(
+            sql.Identifier(self.table_name),
+            sql.SQL(", ").join(fields),
+            sql.Placeholder()
+        )
+
+        return query
+
+    def update(
+        self,
+        record_id: UUID,
+        update_data: dict
+    ) -> T | None:
+
+        update_data = self._prepare_update_data(update_data)
+
+        if not update_data:
+            return self.get_by_id(record_id)
+
+        query = self._build_update_query(update_data)
+
+        params = list(update_data.values()) + [record_id]
+
+        try:
+            with get_connection() as connection:
+                with connection.cursor(row_factory=dict_row) as cursor:
+
+                    cursor.execute(query, params)
+                    result = cursor.fetchone()
+
+                    if result is None:
+                        return None
+
+                    return self.response_model.model_validate(result)
+
+        except Exception:
+            logger.exception("%s.update failed", self.table_name)
+            raise
