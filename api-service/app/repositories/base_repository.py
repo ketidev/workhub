@@ -1,10 +1,14 @@
-from typing import TypeVar, Generic, Type
+import logging
+from typing import TypeVar, Generic
 
+from psycopg import sql
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
 from app.config.database import get_connection
 
+
+logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -14,20 +18,32 @@ class BaseRepository(Generic[T]):
     def __init__(
         self,
         table_name: str,
-        response_model: Type[T]
+        response_model: type[T]
     ):
         self.table_name = table_name
         self.response_model = response_model
 
     def create(self, data: dict) -> T:
-        columns = ", ".join(data.keys())
-        placeholders = ", ".join(["%s"] * len(data))
 
-        query = f"""
-            INSERT INTO {self.table_name} ({columns})
-            VALUES ({placeholders})
+        if not data:
+            raise ValueError("Create data cannot be empty")
+
+        columns = [
+            sql.Identifier(column)
+            for column in data.keys()
+        ]
+
+        query = sql.SQL("""
+            INSERT INTO {} ({})
+            VALUES ({})
             RETURNING *;
-        """
+        """).format(
+            sql.Identifier(self.table_name),
+            sql.SQL(", ").join(columns),
+            sql.SQL(", ").join(
+                sql.Placeholder() for _ in data
+            )
+        )
 
         try:
             with get_connection() as connection:
@@ -37,8 +53,6 @@ class BaseRepository(Generic[T]):
 
                     return self.response_model.model_validate(result)
 
-        except Exception as error:
-            print(f"{self.table_name}.create failed: {error}")
+        except Exception:
+            logger.exception("%s.create failed", self.table_name)
             raise
-
-    
