@@ -1,10 +1,11 @@
 from app.repositories.ticket_repository import TicketRepository
-from app.models.ticket import TicketCreate
+from app.models.ticket.request import TicketCreateRequest
 
 
 class TicketService:
     def __init__(self):
         self.ticket_repository = TicketRepository()
 
-    def create_ticket(self, ticket_data: TicketCreate):
-        return self.ticket_repository.create(ticket_data)
+    def create_ticket(self, data: TicketCreateRequest):
+        data = data.model_dump(mode="json")
+        return self.ticket_repository.create(data)
