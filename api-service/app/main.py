@@ -1,8 +1,7 @@
 from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError
 
 from app.controllers.ticket_controller import router as ticket_router
-from app.handlers.exception_handler import validation_exception_handler
+from app.core.errors.register_handlers import register_exception_handlers
 
 
 app = FastAPI(
@@ -11,13 +10,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
+register_exception_handlers(app)
 
-# Exception Handlers
-app.add_exception_handler(
-    RequestValidationError,
-    validation_exception_handler
-)
-
-
-# Routers
 app.include_router(ticket_router)
