@@ -25,9 +25,6 @@ class BaseRepository(Generic[T]):
 
     def create(self, data: dict) -> T:
 
-        if not data:
-            raise ValueError("Create data cannot be empty")
-
         columns = [
             sql.Identifier(column)
             for column in data.keys()
