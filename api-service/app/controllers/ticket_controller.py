@@ -19,6 +19,7 @@ ticket_service = TicketService()
     response_model=ApiResponse[TicketResponse],
     status_code=status.HTTP_201_CREATED
 )
+
 def create_ticket(
     ticket_data: TicketCreateRequest
 ) -> ApiResponse[TicketResponse]:
@@ -81,7 +82,10 @@ def get_ticket_by_id(
     if ticket is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Ticket not found"
+            detail=ResponseFactory.create(
+                ResponseMessage.NOT_FOUND,
+                __name__
+            )
         )
 
     return ApiResponse(

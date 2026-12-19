@@ -7,3 +7,4 @@ class ResponseMessage(str, Enum):
     LIST_RETRIEVED = "{resource} List retrieved successfully"
     UPDATED = "{resource} updated successfully"
     DELETED = "{resource} deleted successfully"
+    NOT_FOUND = "{resource} not found"
