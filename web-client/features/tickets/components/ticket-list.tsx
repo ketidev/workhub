@@ -6,12 +6,9 @@ import { useEffect, useState } from "react";
 import GenericTable from "@/shared/components/table/GenericTable";
 
 import ticketService from "../services/ticket.service";
+import { TicketListProps } from "../types/ticket.list";
 import type { Ticket, TicketListResponse } from "../types/ticket.types";
 import { ticketColumns } from "./ticket-columns";
-
-interface TicketListProps {
-  search: string;
-}
 
 export default function TicketList({ search }: TicketListProps) {
   const [tickets, setTickets] = useState<TicketListResponse>({

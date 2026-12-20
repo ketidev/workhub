@@ -1,12 +1,8 @@
 import API_ENDPOINTS from "@/shared/config/endpoints";
 
 import { ApiService } from "@/shared/services/api.service";
+import { CreateTicketPayload } from "../types/ticket.request";
 import type { Ticket, TicketListResponse } from "../types/ticket.types";
-
-export type CreateTicketPayload = Omit<
-  Ticket,
-  "id" | "created_at" | "updated_at"
->;
 
 export type UpdateTicketPayload = Partial<CreateTicketPayload>;
 
@@ -15,7 +11,7 @@ class TicketService {
 
   getAll(search?: string): Promise<TicketListResponse> {
     return this.api.get<TicketListResponse>(API_ENDPOINTS.tickets.root, {
-      params: search ? { search } : undefined,
+      params: search?.trim() ? { search: search.trim() } : undefined,
     });
   }
 
