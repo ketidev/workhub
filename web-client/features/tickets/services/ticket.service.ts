@@ -13,8 +13,10 @@ export type UpdateTicketPayload = Partial<CreateTicketPayload>;
 class TicketService {
   private readonly api = new ApiService();
 
-  getAll(): Promise<TicketListResponse> {
-    return this.api.get<TicketListResponse>(API_ENDPOINTS.tickets.root);
+  getAll(search?: string): Promise<TicketListResponse> {
+    return this.api.get<TicketListResponse>(API_ENDPOINTS.tickets.root, {
+      params: search ? { search } : undefined,
+    });
   }
 
   getById(id: string): Promise<Ticket> {

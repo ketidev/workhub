@@ -1,4 +1,6 @@
-const API_BASE_URL = "/api";
+import { environment } from "@/shared/config/environment";
+
+const API_BASE_URL = environment.backendUrl;
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const RETRY_COUNT = 2;

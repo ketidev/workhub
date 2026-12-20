@@ -51,7 +51,6 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     render: (value) => {
       const status = String(value).toLowerCase() as Ticket["status"];
 
-      console.log("STATUS:", value);
       return (
         <span
           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}

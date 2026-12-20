@@ -18,7 +18,7 @@ export default function TicketsPage() {
         onChange={setSearch}
         placeholder="Search tickets..."
       />
-      <TicketList />  
+      <TicketList search={search} />
     </section>
   );
 }

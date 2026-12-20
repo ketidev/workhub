@@ -1,7 +1,4 @@
-import "server-only";
-
-import type { Environment } from "@/shared/types/environment.types";
-
-export const environment: Environment = {
-  backendUrl: process.env.BACKEND_URL ?? "http://localhost:8000",
-};
+export const environment = {
+  backendUrl:
+    process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000/api",
+} as const;
