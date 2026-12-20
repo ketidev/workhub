@@ -1,6 +1,7 @@
 
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,26 +12,37 @@ import styles from "./Sidebar.module.css";
 
 export default function Sidebar({
   isOpen,
-  onNavigate,
+  onClose,
 }: SidebarProps) {
   const pathname = usePathname();
 
   return (
     <aside
-        id="main-navigation"
-        className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}
-        aria-label="Main sidebar"
-      >
-      <Link
-        href="/dashboard"
-        className={styles.logo}
-        onClick={onNavigate}
-      >
-        <span className={styles.logoTitle}>WORKHUB</span>
-        <span className={styles.logoSubtitle}>
-          Ticket Management System
-        </span>
-      </Link>
+      id="main-navigation"
+      className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}
+      aria-label="Main sidebar"
+    >
+      <div className={styles.sidebarHeader}>
+        <Link
+          href="/dashboard"
+          className={styles.logo}
+          onClick={onClose}
+        >
+          <span className={styles.logoTitle}>WORKHUB</span>
+          <span className={styles.logoSubtitle}>
+            Ticket Management System
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={onClose}
+          aria-label="Close sidebar"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
       <nav aria-label="Main navigation">
         <ul className={styles.navigation}>
@@ -45,14 +57,13 @@ export default function Sidebar({
                     isActive ? styles.active : ""
                   }`}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={onNavigate}
+                  onClick={onClose}
                 >
                   <Icon
                     size={20}
                     strokeWidth={2}
                     aria-hidden="true"
                   />
-
                   <span>{title}</span>
                 </Link>
               </li>

@@ -2,9 +2,7 @@
   display: flex;
   width: 100%;
   min-height: 100vh;
-
   overflow-x: hidden;
-
   background-color: var(--color-bg-canvas);
 }
 
@@ -12,9 +10,7 @@
   flex: 1;
   min-width: 0;
   min-height: 100vh;
-
   padding: 32px;
-
   transition: transform 0.3s ease;
 }
 
@@ -26,21 +22,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 44px;
   height: 44px;
-
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: 10px;
-
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-
   cursor: pointer;
-
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .menuButton:hover {
@@ -50,7 +40,12 @@
 
 .menuButton:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+.menuButtonHidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .pageContent {
@@ -63,7 +58,6 @@
   .content {
     width: 100%;
     padding: 16px;
-
     transform: translateX(0);
   }
 
@@ -74,13 +68,11 @@
   .mobileToolbar {
     display: flex;
     align-items: center;
-
     min-height: 44px;
     margin-bottom: 20px;
   }
 }
 
-/* Small mobile screens */
 @media (max-width: 480px) {
   .contentShifted {
     transform: translateX(min(280px, 85vw));
