@@ -13,8 +13,16 @@ export interface Ticket {
   updated_at: string;
 }
 
+export interface TicketPagination {
+  items: Ticket[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
 export interface TicketListResponse {
-  data: Ticket[];
+  data: TicketPagination;
   success: boolean;
   error: boolean;
   message: string;

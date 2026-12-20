@@ -2,7 +2,6 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import type { GenericTableProps } from "@/shared/types/table.types";
 
@@ -11,29 +10,22 @@ export default function GenericTable<T extends { id: string }>({
   data,
   onEdit,
   onDelete,
-  pageSize = 5,
+  pagination,
 }: GenericTableProps<T>) {
-  const [currentPage, setCurrentPage] = useState(1);
-
   const safeData = Array.isArray(data) ? data : [];
 
-  const totalPages = Math.max(1, Math.ceil(safeData.length / pageSize));
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
-
-  const currentData = safeData.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const hasActions = Boolean(onEdit || onDelete);
+  const hasPagination = (pagination?.totalPages ?? 0) > 1;
 
   const startItem =
-    safeData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    safeData.length === 0
+      ? 0
+      : (pagination
+          ? (pagination.currentPage - 1) * pagination.pageSize
+          : 0) + 1;
 
-  const endItem = Math.min(currentPage * pageSize, safeData.length);
+  const endItem =
+  safeData.length === 0 ? 0 : startItem + safeData.length - 1;
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -50,7 +42,7 @@ export default function GenericTable<T extends { id: string }>({
                 </th>
               ))}
 
-              {(onEdit || onDelete) && (
+              {hasActions && (
                 <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Actions
                 </th>
@@ -59,8 +51,8 @@ export default function GenericTable<T extends { id: string }>({
           </thead>
 
           <tbody className="divide-y divide-gray-100">
-            {currentData.length > 0 ? (
-              currentData.map((row) => (
+            {safeData.length > 0 ? (
+              safeData.map((row) => (
                 <tr
                   key={row.id}
                   className="transition-colors hover:bg-gray-50/70"
@@ -76,7 +68,7 @@ export default function GenericTable<T extends { id: string }>({
                     </td>
                   ))}
 
-                  {(onEdit || onDelete) && (
+                  {hasActions && (
                     <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
                         {onEdit && (
@@ -110,7 +102,7 @@ export default function GenericTable<T extends { id: string }>({
             ) : (
               <tr>
                 <td
-                  colSpan={columns.length + (onEdit || onDelete ? 1 : 0)}
+                  colSpan={columns.length + (hasActions ? 1 : 0)}
                   className="px-5 py-12 text-center text-sm text-gray-500"
                 >
                   No records found.
@@ -129,38 +121,42 @@ export default function GenericTable<T extends { id: string }>({
           </span>{" "}
           of{" "}
           <span className="font-medium text-gray-700">
-            {safeData.length}
+            {pagination?.totalItems ?? safeData.length}
           </span>{" "}
           results
         </p>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            disabled={currentPage === 1}
-            aria-label="Previous page"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft size={18} />
-          </button>
+        {hasPagination && pagination && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                pagination.onPageChange(pagination.currentPage - 1)
+              }
+              disabled={pagination.currentPage <= 1}
+              aria-label="Previous page"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={18} />
+            </button>
 
-          <span className="min-w-20 text-center text-sm text-gray-600">
-            Page {currentPage} of {totalPages}
-          </span>
+            <span className="min-w-20 text-center text-sm text-gray-600">
+              Page {pagination.currentPage} of {pagination.totalPages}
+            </span>
 
-          <button
-            type="button"
-            onClick={() =>
-              setCurrentPage((page) => Math.min(totalPages, page + 1))
-            }
-            disabled={currentPage >= totalPages}
-            aria-label="Next page"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() =>
+                pagination.onPageChange(pagination.currentPage + 1)
+              }
+              disabled={pagination.currentPage >= pagination.totalPages}
+              aria-label="Next page"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
