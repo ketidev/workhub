@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from "lucide-react";
 
 import type { TableColumn } from "@/shared/types/table.types";
 import type { Ticket } from "../types/ticket.types";
@@ -14,11 +15,27 @@ const priorityStyles: Record<Ticket["priority"], string> = {
   high: "bg-red-50 text-red-600",
 };
 
+const statusLabels: Record<Ticket["status"], string> = {
+  open: "Open",
+  in_progress: "In Progress",
+  closed: "Closed",
+};
+
+const priorityLabels: Record<Ticket["priority"], string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
 export const ticketColumns: TableColumn<Ticket>[] = [
   {
     key: "title",
     label: "Ticket",
     className: "font-medium text-gray-900",
+  },
+  {
+    key: "description",
+    label: "Description",
   },
   {
     key: "customer_name",
@@ -32,13 +49,14 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "status",
     label: "Status",
     render: (value) => {
-      const status = value as Ticket["status"];
+      const status = String(value).toLowerCase() as Ticket["status"];
 
+      console.log("STATUS:", value);
       return (
         <span
           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
         >
-          {status.replace("_", " ")}
+          {statusLabels[status]}
         </span>
       );
     },
@@ -47,13 +65,13 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "priority",
     label: "Priority",
     render: (value) => {
-      const priority = value as Ticket["priority"];
+      const priority = String(value).toLowerCase() as Ticket["priority"];
 
       return (
         <span
-          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize ${priorityStyles[priority]}`}
+          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${priorityStyles[priority]}`}
         >
-          {priority}
+          {priorityLabels[priority]}
         </span>
       );
     },
@@ -63,5 +81,28 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     label: "Created",
     render: (value) =>
       value ? new Date(String(value)).toLocaleDateString() : "—",
+  },
+  {
+    key: "id",
+    label: "Actions",
+    render: () => (
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="rounded-md p-2 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600"
+          title="Edit"
+        >
+          <Pencil size={16} />
+        </button>
+
+        <button
+  type="button"
+  className="rounded-md p-2 text-red-500 transition hover:bg-red-50 hover:text-red-700"
+  title="Delete"
+>
+  <Trash2 size={16} />
+</button>
+      </div>
+    ),
   },
 ];

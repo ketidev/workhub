@@ -23,7 +23,7 @@ export class ApiError extends Error {
   }
 }
 
-class ApiService {
+export class ApiService {
   private buildUrl(
     endpoint: string,
     params?: Record<string, QueryValue>,

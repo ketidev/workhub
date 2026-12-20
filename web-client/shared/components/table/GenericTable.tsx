@@ -2,7 +2,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { GenericTableProps } from "@/shared/types/table.types";
 
@@ -15,15 +15,25 @@ export default function GenericTable<T extends { id: string }>({
 }: GenericTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
 
-  const totalPages = Math.max(1, Math.ceil(data.length / pageSize));
+  const safeData = Array.isArray(data) ? data : [];
 
-  const currentData = data.slice(
+  const totalPages = Math.max(1, Math.ceil(safeData.length / pageSize));
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const currentData = safeData.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
 
-  const startItem = data.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, data.length);
+  const startItem =
+    safeData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+
+  const endItem = Math.min(currentPage * pageSize, safeData.length);
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -113,8 +123,15 @@ export default function GenericTable<T extends { id: string }>({
 
       <div className="flex flex-col gap-3 border-t border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-500">
-          Showing <span className="font-medium text-gray-700">{startItem}-{endItem}</span> of{" "}
-          <span className="font-medium text-gray-700">{data.length}</span> results
+          Showing{" "}
+          <span className="font-medium text-gray-700">
+            {startItem}-{endItem}
+          </span>{" "}
+          of{" "}
+          <span className="font-medium text-gray-700">
+            {safeData.length}
+          </span>{" "}
+          results
         </p>
 
         <div className="flex items-center gap-2">
