@@ -7,9 +7,7 @@ import { useState } from "react";
 import styles from "./ResponsiveLayout.module.css";
 import Sidebar from "./Sidebar";
 
-interface ResponsiveLayoutProps {
-  children: React.ReactNode;
-}
+import type { ResponsiveLayoutProps } from "../../types/responsive-layout.types";
 
 export default function ResponsiveLayout({
   children,
@@ -20,16 +18,21 @@ export default function ResponsiveLayout({
     setIsOpen(false);
   };
 
-  const openMenu = () => {
-    setIsOpen(true);
-  };
-
   return (
     <div className={styles.layout}>
       <Sidebar
         isOpen={isOpen}
         onClose={closeMenu}
       />
+
+      {isOpen && (
+        <button
+          type="button"
+          className={styles.backdrop}
+          onClick={closeMenu}
+          aria-label="Close navigation"
+        />
+      )}
 
       <main
         className={`${styles.content} ${
@@ -42,13 +45,13 @@ export default function ResponsiveLayout({
             className={`${styles.menuButton} ${
               isOpen ? styles.menuButtonHidden : ""
             }`}
-            onClick={openMenu}
+            onClick={() => setIsOpen(true)}
             aria-label="Open navigation"
             aria-expanded={isOpen}
             aria-controls="main-navigation"
             tabIndex={isOpen ? -1 : 0}
           >
-            <Menu size={24} />
+            <Menu size={24} aria-hidden="true" />
           </button>
         </div>
 

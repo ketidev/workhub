@@ -1,3 +1,3 @@
-export default function TicketsPage() {
-  return <h1>Tickets Page</h1>;
+export default function CreateTicketPage() {
+  return <h1>Tickets Create Page</h1>;
 }
