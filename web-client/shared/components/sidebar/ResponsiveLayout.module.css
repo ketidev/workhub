@@ -1,0 +1,83 @@
+.layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--color-bg-canvas);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 32px;
+}
+
+.mobileToolbar {
+  display: none;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.menuButtonHidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pageContent {
+  width: 100%;
+  min-width: 0;
+}
+
+.backdrop {
+  display: none;
+}
+
+/* Tablet and mobile */
+@media (max-width: 767px) {
+  .content {
+    width: 100%;
+    padding: 16px;
+  }
+
+  .mobileToolbar {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 20px;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    border: none;
+    padding: 0;
+    background-color: rgb(17 24 39 / 45%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
