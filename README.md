@@ -78,7 +78,7 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000/api
 ```
 
 ### 4. Start the development server
