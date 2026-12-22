@@ -1,3 +1,7 @@
+import BackButton from "@/shared/components/ui/BackButton";
+
 export default function CreateTicketPage() {
-  return <h1>Tickets Create Page</h1>;
+  return (
+    <BackButton />
+  )
 }
