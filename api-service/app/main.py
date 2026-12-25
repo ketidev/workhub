@@ -4,6 +4,7 @@ import os
 from fastapi import FastAPI
 
 from app.controllers.ticket_controller import router as ticket_router
+from app.controllers.dashboard_controller import router as dashboard_router
 from app.core.routing.router_registry import register_router
 from app.core.errors.register_handlers import register_exception_handlers
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,3 +37,11 @@ register_router(
     ticket_router,
     "ticket_controller"
 )
+
+register_router(
+    app,
+    dashboard_router,
+    "dashboard_controller"
+)
+
+

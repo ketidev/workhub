@@ -32,7 +32,7 @@ const priorityLabels: Record<Ticket["priority"], string> = {
 export const ticketColumns: TableColumn<Ticket>[] = [
   {
     key: "title",
-    label: "Ticket",
+    label: "Title",
     className: "font-medium text-gray-900",
   },
   {
