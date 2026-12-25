@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 
 import {
@@ -17,20 +16,12 @@ import type { TicketRequest } from "@/features/tickets/types/ticket.request";
 
 import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
-import { Ticket } from "../types/ticket.types";
-
-interface UpdateTicketFormProps {
-  ticket: Ticket;
-  onClose: () => void;
-}
+import { UpdateTicketFormProps } from "../types/ticketProps";
 
 export default function UpdateTicketForm({
   ticket,
   onClose
 }: UpdateTicketFormProps) {
-
-  const router = useRouter();
-
   
   const methods = useForm<TicketRequest>({
     defaultValues: {

@@ -1,12 +1,6 @@
 "use client";
 
-interface DeleteDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  itemName?: string;
-  isDeleting?: boolean;
-}
+import { DeleteDialogProps } from "@/features/tickets/types/ticketProps";
 
 export default function DeleteDialog({
   isOpen,

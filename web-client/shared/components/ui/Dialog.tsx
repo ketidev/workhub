@@ -1,15 +1,8 @@
 "use client";
 
+import { DialogProps } from "@/features/tickets/types/ticketProps";
 import { X } from "lucide-react";
 import { useEffect } from "react";
-
-interface DialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title?: string;
-  description?: string;
-  children: React.ReactNode;
-}
 
 export default function Dialog({
   isOpen,

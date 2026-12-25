@@ -1,18 +1,11 @@
 import { environment } from "@/shared/config/environment";
+import { ApiRequestOptions, QueryValue } from "../types/apiRequest";
 
 const API_BASE_URL = environment.backendUrl;
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const RETRY_COUNT = 2;
 const RETRY_DELAY_MS = 500;
-
-type QueryValue = string | number | boolean | null | undefined;
-
-interface ApiRequestOptions {
-  params?: Record<string, QueryValue>;
-  headers?: HeadersInit;
-  timeout?: number;
-}
 
 export class ApiError extends Error {
   constructor(
