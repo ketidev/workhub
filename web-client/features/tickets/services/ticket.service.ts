@@ -3,7 +3,12 @@ import API_ENDPOINTS from "@/shared/config/endpoints";
 import { ApiService } from "@/shared/services/api.service";
 import { TicketQueryParams } from "../types/ticket.params";
 import { TicketRequest } from "../types/ticket.request";
-import type { Ticket, TicketListResponse } from "../types/ticket.types";
+import type {
+  Ticket,
+  TicketDeleteResponse,
+  TicketListResponse,
+  TicketResponse,
+} from "../types/ticket.types";
 
 export type UpdateTicketPayload = Partial<TicketRequest>;
 
@@ -27,12 +32,17 @@ class TicketService {
     return this.api.post<Ticket>(API_ENDPOINTS.tickets.root, payload);
   }
 
-  update(id: string, payload: UpdateTicketPayload): Promise<Ticket> {
-    return this.api.patch<Ticket>(API_ENDPOINTS.tickets.byId(id), payload);
+  update(id: string, payload: UpdateTicketPayload): Promise<TicketResponse> {
+    return this.api.patch<TicketResponse>(
+      API_ENDPOINTS.tickets.byId(id),
+      payload,
+    );
   }
 
-  delete(id: string): Promise<void> {
-    return this.api.delete<void>(API_ENDPOINTS.tickets.byId(id));
+  delete(id: string): Promise<TicketDeleteResponse> {
+    return this.api.delete<TicketDeleteResponse>(
+      API_ENDPOINTS.tickets.byId(id),
+    );
   }
 }
 

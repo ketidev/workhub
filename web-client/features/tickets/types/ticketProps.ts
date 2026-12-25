@@ -1,10 +1,10 @@
-import { Ticket } from "./ticket.types";
+import type { Ticket } from "./ticket.types";
 
 export interface UpdateTicketFormProps {
   ticket: Ticket;
   onClose: () => void;
+  onSuccess: () => Promise<void>;
 }
-
 export interface DeleteDialogProps {
   isOpen: boolean;
   onClose: () => void;

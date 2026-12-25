@@ -21,9 +21,15 @@ export interface TicketPagination {
   total_pages: number;
 }
 
-export interface TicketListResponse {
-  data: TicketPagination;
+export interface ApiResponse<T> {
   success: boolean;
   error: boolean;
   message: string;
+  data: T;
 }
+
+export type TicketListResponse = ApiResponse<TicketPagination>;
+
+export type TicketResponse = ApiResponse<Ticket>;
+
+export type TicketDeleteResponse = ApiResponse<null>;

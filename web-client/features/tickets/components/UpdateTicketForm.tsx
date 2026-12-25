@@ -1,61 +1,57 @@
-
 "use client";
 
 import { FormProvider, useForm } from "react-hook-form";
 
-import {
-  createTicketFields
-} from "@/features/tickets/constants/createTicketFields";
+import { createTicketFields } from "@/features/tickets/constants/createTicketFields";
 import {
   priorityOptions,
   statusOptions,
 } from "@/features/tickets/constants/ticketSelectOptions";
-import ticketService from "@/features/tickets/services/ticket.service";
+import ticketFacade from "@/features/tickets/facade/ticket.facade";
 
 import type { TicketRequest } from "@/features/tickets/types/ticket.request";
+import type { UpdateTicketFormProps } from "../types/ticketProps";
 
 import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
-import { UpdateTicketFormProps } from "../types/ticketProps";
 
 export default function UpdateTicketForm({
   ticket,
-  onClose
+  onClose,
+  onSuccess,
 }: UpdateTicketFormProps) {
-  
   const methods = useForm<TicketRequest>({
     defaultValues: {
-        title: ticket.title,
-        description: ticket.description ?? "",
-        customer_name: ticket.customer_name,
-        customer_email: ticket.customer_email,
-        status: ticket.status,
-        priority: ticket.priority,
+      title: ticket.title,
+      description: ticket.description ?? "",
+      customer_name: ticket.customer_name,
+      customer_email: ticket.customer_email,
+      status: ticket.status,
+      priority: ticket.priority,
     },
-    });
+  });
 
   const onSubmit = async (data: TicketRequest) => {
     try {
-        const payload: TicketRequest = { ...data };
+      const result = await ticketFacade.updateTicket(ticket.id, data);
 
-        await ticketService.update(ticket.id, payload);
+      if (!result.success || result.error) return;
 
-        onClose();
+      await onSuccess();
+      onClose();
     } catch (error) {
-        console.error("Update Error:", error);
+      console.error("Update failed:", error);
     }
-    };
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(onSubmit)}
             className="flex flex-col gap-6"
           >
-            {/* Ticket information */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {createTicketFields.map((field) => (
                 <div key={field.name}>
@@ -64,7 +60,6 @@ export default function UpdateTicketForm({
               ))}
             </div>
 
-            {/* Ticket status and priority */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <CustomSelect
                 name="status"
@@ -81,7 +76,6 @@ export default function UpdateTicketForm({
               />
             </div>
 
-            {/* Submit button */}
             <div className="flex justify-end pt-5">
               <button
                 type="submit"

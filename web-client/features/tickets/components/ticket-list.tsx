@@ -6,8 +6,9 @@ import GenericTable from "@/shared/components/table/GenericTable";
 import DeleteDialog from "@/shared/components/ui/DeleteDialog";
 import Dialog from "@/shared/components/ui/Dialog";
 
+import ticketFacade from "../facade/ticket.facade";
 import useTickets from "../hooks/useTickets";
-import ticketService from "../services/ticket.service";
+
 import type { TicketListProps } from "../types/ticket.list";
 import type { Ticket } from "../types/ticket.types";
 
@@ -56,7 +57,7 @@ export default function TicketList({ search }: TicketListProps) {
     try {
       setIsDeleting(true);
 
-      await ticketService.delete(selectedTicket.id);
+      await ticketFacade.deleteTicket(selectedTicket.id);
       await refetch();
 
       setIsDeleteDialogOpen(false);
@@ -104,6 +105,7 @@ export default function TicketList({ search }: TicketListProps) {
           <UpdateTicketForm
             ticket={selectedTicket}
             onClose={handleEditDialogClose}
+            onSuccess={refetch}
           />
         )}
       </Dialog>
