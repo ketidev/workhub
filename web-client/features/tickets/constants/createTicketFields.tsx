@@ -1,5 +1,7 @@
 
 import { DynamicInputProps } from "@/shared/types/form/dynamic-input";
+import { Priority } from "../types/enums/priority";
+import { Status } from "../types/enums/status";
 import { CreateTicketFormValues } from "../types/ticketForm";
 
 export const createTicketFields: DynamicInputProps[] = [
@@ -40,4 +42,6 @@ export const defaultValues: CreateTicketFormValues = {
   description: "",
   customer_name: "",
   customer_email: "",
+  status: Status.OPEN,
+  priority: Priority.LOW,
 };

@@ -4,14 +4,21 @@
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 
+import {
+  createTicketFields,
+  defaultValues,
+} from "@/features/tickets/constants/createTicketFields";
+import {
+  priorityOptions,
+  statusOptions,
+} from "@/features/tickets/constants/ticketSelectOptions";
 import ticketService from "@/features/tickets/services/ticket.service";
-import { Priority } from "@/features/tickets/types/enums/priority";
-import { Status } from "@/features/tickets/types/enums/status";
-import { CreateTicketPayload } from "@/features/tickets/types/ticket.request";
-import { CreateTicketFormValues } from "@/features/tickets/types/ticketForm";
 
-import { createTicketFields, defaultValues } from "@/features/tickets/constants/createTicketFields";
+import type { CreateTicketPayload } from "@/features/tickets/types/ticket.request";
+import type { CreateTicketFormValues } from "@/features/tickets/types/ticketForm";
+
 import BackButton from "@/shared/components/ui/BackButton";
+import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
 
 export default function CreateTicketForm() {
@@ -23,11 +30,7 @@ export default function CreateTicketForm() {
 
   const onSubmit = async (data: CreateTicketFormValues) => {
     try {
-      const payload: CreateTicketPayload = {
-        ...data,
-        status: Status.OPEN,
-        priority: Priority.LOW,
-      };
+      const payload: CreateTicketPayload = { ...data };
 
       await ticketService.create(payload);
 
@@ -39,27 +42,65 @@ export default function CreateTicketForm() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <BackButton />
 
-      <FormProvider {...methods}>
-        <form
-          onSubmit={methods.handleSubmit(onSubmit)}
-          className="flex flex-col gap-4"
-        >
-          {createTicketFields.map((field) => (
-            <DynamicInput key={field.name} {...field} />
-          ))}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          Create New Ticket
+        </h1>
 
-          <button
-            type="submit"
-            disabled={methods.formState.isSubmitting}
-            className="h-11 rounded-xl bg-blue-600 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        <p className="mt-2 text-sm text-gray-500">
+          Fill in the information below to create a new support ticket.
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <FormProvider {...methods}>
+          <form
+            onSubmit={methods.handleSubmit(onSubmit)}
+            className="flex flex-col gap-6"
           >
-            {methods.formState.isSubmitting ? "Submitting..." : "Submit"}
-          </button>
-        </form>
-      </FormProvider>
+            {/* Ticket information */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {createTicketFields.map((field) => (
+                <div key={field.name}>
+                  <DynamicInput {...field} />
+                </div>
+              ))}
+            </div>
+
+            {/* Ticket status and priority */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <CustomSelect
+                name="status"
+                label="Status"
+                placeholder="Select status"
+                disabled
+                options={statusOptions}
+              />
+
+              <CustomSelect
+                name="priority"
+                label="Priority"
+                placeholder="Select priority"
+                options={priorityOptions}
+              />
+            </div>
+
+            {/* Submit button */}
+            <div className="flex justify-end pt-5">
+              <button
+                type="submit"
+                disabled={methods.formState.isSubmitting}
+                className="h-11 min-w-36 rounded-xl bg-blue-600 px-6 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {methods.formState.isSubmitting ? "Saving..." : "Save"}
+              </button>
+            </div>
+          </form>
+        </FormProvider>
+      </div>
     </div>
   );
 }
