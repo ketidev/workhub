@@ -23,3 +23,16 @@ export interface DashboardResponse {
   priority_counts: TicketPriorityCounts;
   tickets_over_time: TicketsOverTimeItem[];
 }
+
+export interface DashboardStatsProps {
+  totalTickets: number;
+  statusCounts?: DashboardResponse["status_counts"];
+}
+
+export interface TicketsOverTimeChartProps {
+  data: DashboardResponse["tickets_over_time"];
+}
+
+export interface TicketsByPriorityChartProps {
+  data?: DashboardResponse["priority_counts"];
+}
