@@ -1,4 +1,3 @@
-
 "use client";
 
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
@@ -25,7 +24,7 @@ export default function GenericTable<T extends { id: string }>({
           : 0) + 1;
 
   const endItem =
-  safeData.length === 0 ? 0 : startItem + safeData.length - 1;
+    safeData.length === 0 ? 0 : startItem + safeData.length - 1;
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -77,9 +76,9 @@ export default function GenericTable<T extends { id: string }>({
                             onClick={() => onEdit(row)}
                             aria-label="Edit"
                             title="Edit"
-                            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-[#EAE4FF] hover:text-[#6C47FF]"
+                            className="rounded-lg bg-violet-50 p-2 text-violet-600 transition-colors hover:bg-violet-100 hover:text-violet-800"
                           >
-                            <Pencil size={17} />
+                            <Pencil size={18} strokeWidth={2.5} />
                           </button>
                         )}
 
@@ -89,9 +88,9 @@ export default function GenericTable<T extends { id: string }>({
                             onClick={() => onDelete(row)}
                             aria-label="Delete"
                             title="Delete"
-                            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-500"
+                            className="rounded-lg bg-red-50 p-2 text-red-600 transition-colors hover:bg-red-100 hover:text-red-800"
                           >
-                            <Trash2 size={17} />
+                            <Trash2 size={18} strokeWidth={2.5} />
                           </button>
                         )}
                       </div>

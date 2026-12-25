@@ -27,6 +27,15 @@ export default function TicketList({ search }: TicketListProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [tickets, setTickets] = useState<TicketListResponse>(INITIAL_TICKETS);
 
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+const handleEdit = (ticket: Ticket) => {
+  setSelectedTicket(ticket);
+  setIsEditDialogOpen(true);
+
+  console.log(ticket, "ticket")
+};
   useEffect(() => {
     setCurrentPage(1);
   }, [search]);
@@ -54,6 +63,8 @@ export default function TicketList({ search }: TicketListProps) {
       <GenericTable<Ticket>
         columns={ticketColumns}
         data={tickets.data.items}
+        onEdit={handleEdit}
+        onDelete={(ticket) => console.log("Delete ticket:", ticket)}
         pagination={{
           currentPage: tickets.data.page,
           totalPages: tickets.data.total_pages,
@@ -62,6 +73,8 @@ export default function TicketList({ search }: TicketListProps) {
           onPageChange: setCurrentPage,
         }}
       />
+
+      
     </div>
   );
 }

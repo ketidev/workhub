@@ -1,5 +1,3 @@
-import { Pencil, Trash2 } from "lucide-react";
-
 import type { TableColumn } from "@/shared/types/table.types";
 import type { Ticket } from "../types/ticket.types";
 
@@ -10,9 +8,9 @@ const statusStyles: Record<Ticket["status"], string> = {
 };
 
 const priorityStyles: Record<Ticket["priority"], string> = {
-  low: "bg-gray-100 text-gray-600",
-  medium: "bg-amber-50 text-amber-600",
-  high: "bg-red-50 text-red-600",
+  LOW: "bg-gray-100 text-gray-600",
+  MEDIUM: "bg-amber-50 text-amber-600",
+  HIGH: "bg-red-50 text-red-600",
 };
 
 const statusLabels: Record<Ticket["status"], string> = {
@@ -22,9 +20,9 @@ const statusLabels: Record<Ticket["status"], string> = {
 };
 
 const priorityLabels: Record<Ticket["priority"], string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
 };
 
 export const ticketColumns: TableColumn<Ticket>[] = [
@@ -64,7 +62,7 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "priority",
     label: "Priority",
     render: (value) => {
-      const priority = String(value).toLowerCase() as Ticket["priority"];
+      const priority = String(value) as Ticket["priority"];
 
       return (
         <span
@@ -80,28 +78,5 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     label: "Created",
     render: (value) =>
       value ? new Date(String(value)).toLocaleDateString() : "—",
-  },
-  {
-    key: "id",
-    label: "Actions",
-    render: () => (
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="rounded-md p-2 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600"
-          title="Edit"
-        >
-          <Pencil size={16} />
-        </button>
-
-        <button
-  type="button"
-  className="rounded-md p-2 text-red-500 transition hover:bg-red-50 hover:text-red-700"
-  title="Delete"
->
-  <Trash2 size={16} />
-</button>
-      </div>
-    ),
   },
 ];
