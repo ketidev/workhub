@@ -1,71 +1,120 @@
+
+"use client";
+
+import dashboardService from "@/features/dashboard/services/dashboard.service";
+import type { DashboardResponse } from "@/features/dashboard/types/dashboard";
 import {
   CheckCircle2,
   CircleDot,
   Clock3,
   Ticket,
 } from "lucide-react";
-
-const statistics = [
-  {
-    title: "Total Tickets",
-    value: 248,
-    icon: Ticket,
-    iconColor: "text-[#6C47FF]",
-    iconBg: "bg-[#EAE4FF]",
-  },
-  {
-    title: "Open",
-    value: 56,
-    icon: CircleDot,
-    iconColor: "text-blue-500",
-    iconBg: "bg-blue-50",
-  },
-  {
-    title: "In Progress",
-    value: 42,
-    icon: Clock3,
-    iconColor: "text-amber-500",
-    iconBg: "bg-amber-50",
-  },
-  {
-    title: "Resolved",
-    value: 150,
-    icon: CheckCircle2,
-    iconColor: "text-green-500",
-    iconBg: "bg-green-50",
-  },
-];
-
-const priorities = [
-  {
-    label: "High",
-    value: 24,
-    color: "#EF4444",
-  },
-  {
-    label: "Medium",
-    value: 46,
-    color: "#FBBF24",
-  },
-  {
-    label: "Low",
-    value: 30,
-    color: "#60A5FA",
-  },
-];
-
-const chartLabels = [
-  "Nov 18",
-  "Nov 22",
-  "Nov 26",
-  "Nov 30",
-  "Dec 4",
-  "Dec 8",
-  "Dec 12",
-  "Dec 16",
-];
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const data = await dashboardService.getSummary();
+        setDashboard(data);
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  const statusCounts = dashboard?.status_counts;
+  const priorityCounts = dashboard?.priority_counts;
+
+  const priorityTotal =
+    (priorityCounts?.high ?? 0) +
+    (priorityCounts?.medium ?? 0) +
+    (priorityCounts?.low ?? 0) +
+    (priorityCounts?.urgent ?? 0);
+
+  const priorities = [
+    {
+      label: "High",
+      count: priorityCounts?.high ?? 0,
+      color: "#EF4444",
+    },
+    {
+      label: "Medium",
+      count: priorityCounts?.medium ?? 0,
+      color: "#FBBF24",
+    },
+    {
+      label: "Low",
+      count: priorityCounts?.low ?? 0,
+      color: "#60A5FA",
+    },
+    {
+      label: "Urgent",
+      count: priorityCounts?.urgent ?? 0,
+      color: "#991B1B",
+    },
+  ];
+
+  const ticketsOverTime = dashboard?.tickets_over_time ?? [];
+
+  const chartPoints = ticketsOverTime.map((item, index) => {
+    const maxCount = Math.max(
+      ...ticketsOverTime.map((ticket) => ticket.count),
+      1
+    );
+
+    const x =
+      ticketsOverTime.length > 1
+        ? 35 + (index / (ticketsOverTime.length - 1)) * 655
+        : 362;
+
+    const y = 200 - (item.count / maxCount) * 160;
+
+    return { x, y };
+  });
+
+  const chartLinePath = chartPoints
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"}${point.x} ${point.y}`
+    )
+    .join(" ");
+
+  const chartAreaPath = chartPoints.length
+    ? `${chartLinePath} L690 200 L35 200 Z`
+    : "";
+
+  const chartLabelIndexes = ticketsOverTime
+    .map((_, index) => index)
+    .filter((index) => {
+      const step = Math.max(1, Math.ceil(ticketsOverTime.length / 8));
+      return index % step === 0;
+    });
+
+  const priorityGradient = priorities.reduce(
+    (gradient, priority, index) => {
+      const previousPercentage = priorities
+        .slice(0, index)
+        .reduce(
+          (sum, item) => sum + (priorityTotal ? (item.count / priorityTotal) * 100 : 0),
+          0
+        );
+
+      const currentPercentage =
+        previousPercentage +
+        (priorityTotal ? (priority.count / priorityTotal) * 100 : 0);
+
+      return [
+        ...gradient,
+        `${priority.color} ${previousPercentage}% ${currentPercentage}%`,
+      ];
+    },
+    [] as string[]
+  );
+
   return (
     <div className="min-h-screen bg-[#F5F6FA] p-6">
       {/* Header */}
@@ -92,7 +141,36 @@ export default function DashboardPage() {
 
       {/* Statistics */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {statistics.map((item) => {
+        {[
+          {
+            title: "Total Tickets",
+            value: dashboard?.total_tickets ?? 0,
+            icon: Ticket,
+            iconColor: "text-[#6C47FF]",
+            iconBg: "bg-[#EAE4FF]",
+          },
+          {
+            title: "Open",
+            value: statusCounts?.open ?? 0,
+            icon: CircleDot,
+            iconColor: "text-blue-500",
+            iconBg: "bg-blue-50",
+          },
+          {
+            title: "In Progress",
+            value: statusCounts?.in_progress ?? 0,
+            icon: Clock3,
+            iconColor: "text-amber-500",
+            iconBg: "bg-amber-50",
+          },
+          {
+            title: "Closed",
+            value: statusCounts?.closed ?? 0,
+            icon: CheckCircle2,
+            iconColor: "text-green-500",
+            iconBg: "bg-green-50",
+          },
+        ].map((item) => {
           const Icon = item.icon;
 
           return (
@@ -148,20 +226,25 @@ export default function DashboardPage() {
               ))}
 
               {/* Area */}
-              <path
-                d="M35 150 C70 145, 80 175, 120 145 S170 160, 205 135 S260 165, 300 125 S350 140, 390 100 S440 115, 480 125 S530 65, 565 85 S620 45, 650 75 S680 70, 690 65 L690 200 L35 200 Z"
-                fill="#6C47FF"
-                opacity="0.12"
-              />
+              {chartPoints.length > 0 && (
+                <path
+                  d={chartAreaPath}
+                  fill="#6C47FF"
+                  opacity="0.12"
+                />
+              )}
 
               {/* Line */}
-              <path
-                d="M35 150 C70 145, 80 175, 120 145 S170 160, 205 135 S260 165, 300 125 S350 140, 390 100 S440 115, 480 125 S530 65, 565 85 S620 45, 650 75 S680 70, 690 65"
-                fill="none"
-                stroke="#6C47FF"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
+              {chartPoints.length > 0 && (
+                <path
+                  d={chartLinePath}
+                  fill="none"
+                  stroke="#6C47FF"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
 
               {/* Y axis labels */}
               {[40, 80, 120, 160, 200].map((y, index) => (
@@ -172,23 +255,41 @@ export default function DashboardPage() {
                   fontSize="11"
                   fill="#6B7280"
                 >
-                  {(index + 1) * 10}
+                  {Math.round(
+                    Math.max(
+                      ...ticketsOverTime.map((item) => item.count),
+                      1
+                    ) *
+                      (5 - index) /
+                      5
+                  )}
                 </text>
               ))}
 
               {/* X axis labels */}
-              {chartLabels.map((label, index) => (
-                <text
-                  key={label}
-                  x={35 + index * 93}
-                  y="225"
-                  textAnchor="middle"
-                  fontSize="11"
-                  fill="#6B7280"
-                >
-                  {label}
-                </text>
-              ))}
+              {chartLabelIndexes.map((pointIndex) => {
+                const item = ticketsOverTime[pointIndex];
+                const point = chartPoints[pointIndex];
+
+                return (
+                  <text
+                    key={item.date}
+                    x={point.x}
+                    y="225"
+                    textAnchor="middle"
+                    fontSize="11"
+                    fill="#6B7280"
+                  >
+                    {new Date(`${item.date}T00:00:00`).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "short",
+                        day: "numeric",
+                      }
+                    )}
+                  </text>
+                );
+              })}
             </svg>
           </div>
         </div>
@@ -204,13 +305,12 @@ export default function DashboardPage() {
             <div
               className="relative flex h-44 w-44 shrink-0 items-center justify-center rounded-full"
               style={{
-                background:
-                  "conic-gradient(#EF4444 0% 24%, #FBBF24 24% 70%, #60A5FA 70% 100%)",
+                background: `conic-gradient(${priorityGradient.join(", ")})`,
               }}
             >
               <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-white">
                 <span className="text-2xl font-bold text-gray-900">
-                  248
+                  {dashboard?.total_tickets ?? 0}
                 </span>
 
                 <span className="text-xs text-gray-500">
@@ -238,7 +338,9 @@ export default function DashboardPage() {
                   </div>
 
                   <span className="text-sm font-semibold text-gray-900">
-                    {priority.value}%
+                    {priorityTotal
+                      ? `${Math.round((priority.count / priorityTotal) * 100)}%`
+                      : "0%"}
                   </span>
                 </div>
               ))}
