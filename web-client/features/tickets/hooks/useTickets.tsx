@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { TICKET_PAGE_SIZE } from "../config/ticket.config";
-import ticketService from "../services/ticket.service";
+import ticketFacade from "../facade/ticket.facade";
 import type { TicketListResponse } from "../types/ticket.types";
 
 const INITIAL_TICKETS: TicketListResponse = {
@@ -31,20 +31,19 @@ export default function useTickets(search: string) {
     setIsLoading(true);
     setError(null);
 
-    try {
-      const response = await ticketService.getAll({
-        page: currentPage,
-        limit: TICKET_PAGE_SIZE,
-        search: search.trim() || undefined,
-      });
+    const response = await ticketFacade.getTickets(
+      currentPage,
+      search
+    );
 
-      setTickets(response);
-    } catch (err) {
-      console.error("Failed to fetch tickets:", err);
-      setError("Failed to load tickets.");
-    } finally {
+    if (!response.success || response.error) {
+      setError(response.message);
       setIsLoading(false);
+      return;
     }
+
+    setTickets(response);
+    setIsLoading(false);
   }, [currentPage, search]);
 
   useEffect(() => {
@@ -59,9 +58,7 @@ export default function useTickets(search: string) {
     return () => clearTimeout(timeout);
   }, [fetchTickets]);
 
-  const refetch = useCallback(async () => {
-    await fetchTickets();
-  }, [fetchTickets]);
+  const refetch = fetchTickets;
 
   return {
     tickets,

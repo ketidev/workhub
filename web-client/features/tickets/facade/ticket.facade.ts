@@ -1,8 +1,40 @@
+import { TICKET_PAGE_SIZE } from "../config/ticket.config";
 import ticketService from "../services/ticket.service";
 import type { TicketRequest } from "../types/ticket.request";
-import { TicketDeleteResponse, TicketResponse } from "../types/ticket.types";
+import {
+  TicketDeleteResponse,
+  TicketListResponse,
+  TicketResponse,
+} from "../types/ticket.types";
 
 const ticketFacade = {
+  async getTickets(page: number, search: string): Promise<TicketListResponse> {
+    try {
+      const response = await ticketService.getAll({
+        page,
+        limit: TICKET_PAGE_SIZE,
+        search: search.trim() || undefined,
+      });
+
+      return response;
+    } catch (error) {
+      console.error("Fetch Tickets Error:", error);
+
+      return {
+        success: false,
+        error: true,
+        message: "Failed to load tickets.",
+        data: {
+          items: [],
+          total: 0,
+          page,
+          limit: TICKET_PAGE_SIZE,
+          total_pages: 0,
+        },
+      };
+    }
+  },
+
   async updateTicket(id: string, data: TicketRequest): Promise<TicketResponse> {
     try {
       return await ticketService.update(id, data);
