@@ -51,7 +51,7 @@ export default function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+        className="relative w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"
       >
         <button
           type="button"

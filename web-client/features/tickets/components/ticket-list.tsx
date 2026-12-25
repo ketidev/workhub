@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import GenericTable from "@/shared/components/table/GenericTable";
 
+import DeleteDialog from "@/shared/components/ui/DeleteDialog";
 import Dialog from "@/shared/components/ui/Dialog";
 import { TICKET_PAGE_SIZE } from "../config/ticket.config";
 import ticketService from "../services/ticket.service";
@@ -27,14 +28,51 @@ const INITIAL_TICKETS: TicketListResponse = {
 
 export default function TicketList({ search }: TicketListProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [tickets, setTickets] = useState<TicketListResponse>(INITIAL_TICKETS);
+  const [tickets, setTickets] =
+    useState<TicketListResponse>(INITIAL_TICKETS);
 
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleEdit = (ticket: Ticket) => {
     setSelectedTicket(ticket);
     setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteClick = (ticket: Ticket) => {
+    setSelectedTicket(ticket);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedTicket) return;
+
+    try {
+      setIsDeleting(true);
+
+      await ticketService.delete(selectedTicket.id);
+
+      setIsDeleteDialogOpen(false);
+      setSelectedTicket(null);
+
+    } catch (error) {
+      console.error("Delete Error:", error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleEditClose = () => {
+    setIsEditDialogOpen(false);
+    setSelectedTicket(null);
+  };
+
+  const handleDeleteClose = () => {
+    setIsDeleteDialogOpen(false);
+    setSelectedTicket(null);
   };
 
   useEffect(() => {
@@ -57,7 +95,7 @@ export default function TicketList({ search }: TicketListProps) {
     }, 500);
 
     return () => clearTimeout(timeout);
-  }, [search, currentPage]);
+  }, [search, currentPage, isEditDialogOpen, isDeleteDialogOpen]);
 
   return (
     <div className="mt-6">
@@ -65,7 +103,7 @@ export default function TicketList({ search }: TicketListProps) {
         columns={ticketColumns}
         data={tickets.data.items}
         onEdit={handleEdit}
-        onDelete={(ticket) => console.log("Delete ticket:")}
+        onDelete={handleDeleteClick}
         pagination={{
           currentPage: tickets.data.page,
           totalPages: tickets.data.total_pages,
@@ -77,15 +115,25 @@ export default function TicketList({ search }: TicketListProps) {
 
       <Dialog
         isOpen={isEditDialogOpen}
-        onClose={() => setIsEditDialogOpen(false)}
+        onClose={handleEditClose}
         title="Edit Ticket"
         description="Update ticket information"
       >
         {selectedTicket && (
-          <UpdateTicketForm ticket={selectedTicket} />
+          <UpdateTicketForm
+            ticket={selectedTicket}
+            onClose={handleEditClose}
+          />
         )}
       </Dialog>
-      
+
+      <DeleteDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={handleDeleteClose}
+        onConfirm={handleDeleteConfirm}
+        itemName={selectedTicket?.title}
+        isDeleting={isDeleting}
+      />
     </div>
   );
 }

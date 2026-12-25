@@ -2,10 +2,10 @@ import API_ENDPOINTS from "@/shared/config/endpoints";
 
 import { ApiService } from "@/shared/services/api.service";
 import { TicketQueryParams } from "../types/ticket.params";
-import { CreateTicketPayload } from "../types/ticket.request";
+import { TicketRequest } from "../types/ticket.request";
 import type { Ticket, TicketListResponse } from "../types/ticket.types";
 
-export type UpdateTicketPayload = Partial<CreateTicketPayload>;
+export type UpdateTicketPayload = Partial<TicketRequest>;
 
 class TicketService {
   private readonly api = new ApiService();
@@ -23,12 +23,12 @@ class TicketService {
     return this.api.get<Ticket>(API_ENDPOINTS.tickets.byId(id));
   }
 
-  create(payload: CreateTicketPayload): Promise<Ticket> {
+  create(payload: TicketRequest): Promise<Ticket> {
     return this.api.post<Ticket>(API_ENDPOINTS.tickets.root, payload);
   }
 
   update(id: string, payload: UpdateTicketPayload): Promise<Ticket> {
-    return this.api.put<Ticket>(API_ENDPOINTS.tickets.byId(id), payload);
+    return this.api.patch<Ticket>(API_ENDPOINTS.tickets.byId(id), payload);
   }
 
   delete(id: string): Promise<void> {

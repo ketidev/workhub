@@ -21,10 +21,12 @@ import { Ticket } from "../types/ticket.types";
 
 interface UpdateTicketFormProps {
   ticket: Ticket;
+  onClose: () => void;
 }
 
 export default function UpdateTicketForm({
   ticket,
+  onClose
 }: UpdateTicketFormProps) {
 
   const router = useRouter();
@@ -41,22 +43,13 @@ export default function UpdateTicketForm({
     },
     });
 
-    console.log({
-    ticketStatus: ticket.status,
-    ticketPriority: ticket.priority,
-    formValues: methods.getValues(),
-  });
-
   const onSubmit = async (data: TicketRequest) => {
     try {
         const payload: TicketRequest = { ...data };
 
-        console.log("Update Ticket ID:", ticket.id);
-        console.log("Update Payload:", payload);
+        await ticketService.update(ticket.id, payload);
 
-        const response = await ticketService.update(ticket.id, payload);
-
-        console.log("Update Response:", response);
+        onClose();
     } catch (error) {
         console.error("Update Error:", error);
     }
