@@ -14,6 +14,7 @@ import type { UpdateTicketFormProps } from "../types/ticketProps";
 
 import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
+import { useNotification } from "@/shared/providers/NotificationProvider";
 
 export default function UpdateTicketForm({
   ticket,
@@ -31,6 +32,8 @@ export default function UpdateTicketForm({
     },
   });
 
+  const { notify } = useNotification();
+
   const onSubmit = async (data: TicketRequest) => {
     try {
       const result = await ticketFacade.updateTicket(ticket.id, data);
@@ -38,6 +41,8 @@ export default function UpdateTicketForm({
       if (!result.success || result.error) return;
 
       await onSuccess();
+
+      notify("Ticket updated successfully!", "success");
       onClose();
     } catch (error) {
       console.error("Update failed:", error);

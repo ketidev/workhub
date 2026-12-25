@@ -1,4 +1,5 @@
 import { environment } from "@/shared/config/environment";
+import ApiError from "../errors/api-error";
 import { ApiRequestOptions, QueryValue } from "../types/apiRequest";
 
 const API_BASE_URL = environment.backendUrl;
@@ -6,17 +7,6 @@ const API_BASE_URL = environment.backendUrl;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const RETRY_COUNT = 2;
 const RETRY_DELAY_MS = 500;
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly data?: unknown,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
 
 export class ApiService {
   private buildUrl(

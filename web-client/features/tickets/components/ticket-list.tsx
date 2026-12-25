@@ -12,6 +12,7 @@ import useTickets from "../hooks/useTickets";
 import type { TicketListProps } from "../types/ticket.list";
 import type { Ticket } from "../types/ticket.types";
 
+import { useNotification } from "@/shared/providers/NotificationProvider";
 import { ticketColumns } from "./ticket-columns";
 import UpdateTicketForm from "./UpdateTicketForm";
 
@@ -51,6 +52,8 @@ export default function TicketList({ search }: TicketListProps) {
     setSelectedTicket(null);
   };
 
+  const { notify } = useNotification();
+
   const handleDeleteConfirm = async () => {
     if (!selectedTicket) return;
 
@@ -62,13 +65,15 @@ export default function TicketList({ search }: TicketListProps) {
 
       setIsDeleteDialogOpen(false);
       setSelectedTicket(null);
+
+      notify("Ticket deleted successfully!", "success");
     } catch (error) {
-      console.error("Delete Error:", error);
+      notify("Failed to delete ticket.", "error");
     } finally {
       setIsDeleting(false);
     }
   };
-
+  
   return (
     <div className="mt-6">
       {error && (

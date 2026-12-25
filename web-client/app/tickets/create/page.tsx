@@ -19,6 +19,7 @@ import type { TicketRequest } from "@/features/tickets/types/ticket.request";
 import BackButton from "@/shared/components/ui/BackButton";
 import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
+import { useNotification } from "@/shared/providers/NotificationProvider";
 
 export default function CreateTicketForm() {
   const router = useRouter();
@@ -27,6 +28,8 @@ export default function CreateTicketForm() {
     defaultValues,
   });
 
+  const { notify } = useNotification()
+  
   const onSubmit = async (data: TicketRequest) => {
     try {
       const payload: TicketRequest = { ...data };
@@ -34,6 +37,7 @@ export default function CreateTicketForm() {
       await ticketService.create(payload);
 
       methods.reset();
+      notify("Ticket updated successfully!", "success");
       router.push("/tickets");
     } catch (error) {
       console.error("Failed to create ticket:", error);
@@ -60,7 +64,6 @@ export default function CreateTicketForm() {
             onSubmit={methods.handleSubmit(onSubmit)}
             className="flex flex-col gap-6"
           >
-            {/* Ticket information */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {createTicketFields.map((field) => (
                 <div key={field.name}>
@@ -69,7 +72,6 @@ export default function CreateTicketForm() {
               ))}
             </div>
 
-            {/* Ticket status and priority */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <CustomSelect
                 name="status"
@@ -87,7 +89,6 @@ export default function CreateTicketForm() {
               />
             </div>
 
-            {/* Submit button */}
             <div className="flex justify-end pt-5">
               <button
                 type="submit"
