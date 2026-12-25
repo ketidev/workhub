@@ -2,27 +2,31 @@ import type { TableColumn } from "@/shared/types/table.types";
 import type { Ticket } from "../types/ticket.types";
 
 const statusStyles: Record<Ticket["status"], string> = {
-  open: "bg-blue-50 text-blue-600",
-  in_progress: "bg-amber-50 text-amber-600",
-  closed: "bg-green-50 text-green-600",
+  OPEN: "bg-blue-50 text-blue-600",
+  IN_PROGRESS: "bg-amber-50 text-amber-600",
+  CLOSED: "bg-green-50 text-green-600",
+  RESOLVED: "bg-green-100 text-green-700",
 };
 
 const priorityStyles: Record<Ticket["priority"], string> = {
   LOW: "bg-gray-100 text-gray-600",
   MEDIUM: "bg-amber-50 text-amber-600",
   HIGH: "bg-red-50 text-red-600",
+  URGENT: "bg-red-100 text-red-700",
 };
 
 const statusLabels: Record<Ticket["status"], string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  closed: "Closed",
+  OPEN: "Open",
+  IN_PROGRESS: "In Progress",
+  CLOSED: "Closed",
+  RESOLVED: "Resolved",
 };
 
 const priorityLabels: Record<Ticket["priority"], string> = {
   LOW: "Low",
   MEDIUM: "Medium",
   HIGH: "High",
+  URGENT: "Urgent",
 };
 
 export const ticketColumns: TableColumn<Ticket>[] = [
@@ -47,7 +51,7 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "status",
     label: "Status",
     render: (value) => {
-      const status = String(value).toLowerCase() as Ticket["status"];
+      const status = String(value) as Ticket["status"];
 
       return (
         <span

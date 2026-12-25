@@ -14,8 +14,7 @@ import {
 } from "@/features/tickets/constants/ticketSelectOptions";
 import ticketService from "@/features/tickets/services/ticket.service";
 
-import type { CreateTicketPayload } from "@/features/tickets/types/ticket.request";
-import type { CreateTicketFormValues } from "@/features/tickets/types/ticketForm";
+import type { TicketRequest } from "@/features/tickets/types/ticket.request";
 
 import BackButton from "@/shared/components/ui/BackButton";
 import CustomSelect from "@/shared/components/ui/CustomSelect";
@@ -24,13 +23,13 @@ import DynamicInput from "@/shared/components/ui/Input";
 export default function CreateTicketForm() {
   const router = useRouter();
 
-  const methods = useForm<CreateTicketFormValues>({
+  const methods = useForm<TicketRequest>({
     defaultValues,
   });
 
-  const onSubmit = async (data: CreateTicketFormValues) => {
+  const onSubmit = async (data: TicketRequest) => {
     try {
-      const payload: CreateTicketPayload = { ...data };
+      const payload: TicketRequest = { ...data };
 
       await ticketService.create(payload);
 

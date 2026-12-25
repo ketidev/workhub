@@ -1,5 +1,6 @@
-export enum Status {
-  OPEN = "open",
-  IN_PROGRESS = "in_progress",
-  CLOSED = "closed",
+export enum StatusEnum {
+  OPEN = "OPEN",
+  IN_PROGRESS = "IN_PROGRESS",
+  RESOLVED = "RESOLVED",
+  CLOSED = "CLOSED",
 }
