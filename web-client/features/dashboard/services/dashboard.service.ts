@@ -6,7 +6,9 @@ class DashboardService {
   private readonly api = new ApiService();
 
   getSummary(): Promise<DashboardResponse> {
-    return this.api.get<DashboardResponse>(API_ENDPOINTS.dashboard.summary);
+    return this.api.get<DashboardResponse>(API_ENDPOINTS.dashboard.summary, {
+      showGlobalLoading: true,
+    });
   }
 }
 

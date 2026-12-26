@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+import GlobalLoader from "@/shared/components/GlobalLoader";
 import ResponsiveLayout from "@/shared/components/sidebar/ResponsiveLayout";
 import NotificationProvider from "@/shared/providers/NotificationProvider";
 
@@ -35,6 +36,8 @@ export default function RootLayout({
           <ResponsiveLayout>
             {children}
           </ResponsiveLayout>
+
+          <GlobalLoader />
         </NotificationProvider>
       </body>
     </html>

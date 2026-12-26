@@ -29,7 +29,9 @@ class TicketService {
   }
 
   create(payload: TicketRequest): Promise<TicketResponse> {
-    return this.api.post<TicketResponse>(API_ENDPOINTS.tickets.root, payload);
+    return this.api.post<TicketResponse>(API_ENDPOINTS.tickets.root, payload, {
+      showGlobalLoading: false,
+    });
   }
 
   update(id: string, payload: UpdateTicketPayload): Promise<TicketResponse> {
@@ -42,6 +44,9 @@ class TicketService {
   delete(id: string): Promise<TicketDeleteResponse> {
     return this.api.delete<TicketDeleteResponse>(
       API_ENDPOINTS.tickets.byId(id),
+      {
+        showGlobalLoading: false,
+      },
     );
   }
 }
