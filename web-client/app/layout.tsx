@@ -1,10 +1,11 @@
-
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+import GlobalLoader from "@/shared/components/GlobalLoader";
 import ResponsiveLayout from "@/shared/components/sidebar/ResponsiveLayout";
+import NotificationProvider from "@/shared/providers/NotificationProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,9 +32,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ResponsiveLayout>
-          {children}
-        </ResponsiveLayout>
+        <NotificationProvider>
+          <ResponsiveLayout>
+            {children}
+          </ResponsiveLayout>
+
+          <GlobalLoader />
+        </NotificationProvider>
       </body>
     </html>
   );

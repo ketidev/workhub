@@ -1,36 +1,38 @@
-import { Pencil, Trash2 } from "lucide-react";
-
 import type { TableColumn } from "@/shared/types/table.types";
 import type { Ticket } from "../types/ticket.types";
 
 const statusStyles: Record<Ticket["status"], string> = {
-  open: "bg-blue-50 text-blue-600",
-  in_progress: "bg-amber-50 text-amber-600",
-  closed: "bg-green-50 text-green-600",
+  OPEN: "bg-blue-50 text-blue-600",
+  IN_PROGRESS: "bg-amber-50 text-amber-600",
+  CLOSED: "bg-green-50 text-green-600",
+  RESOLVED: "bg-green-100 text-green-700",
 };
 
 const priorityStyles: Record<Ticket["priority"], string> = {
-  low: "bg-gray-100 text-gray-600",
-  medium: "bg-amber-50 text-amber-600",
-  high: "bg-red-50 text-red-600",
+  LOW: "bg-gray-100 text-gray-600",
+  MEDIUM: "bg-amber-50 text-amber-600",
+  HIGH: "bg-red-50 text-red-600",
+  URGENT: "bg-red-100 text-red-700",
 };
 
 const statusLabels: Record<Ticket["status"], string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  closed: "Closed",
+  OPEN: "Open",
+  IN_PROGRESS: "In Progress",
+  CLOSED: "Closed",
+  RESOLVED: "Resolved",
 };
 
 const priorityLabels: Record<Ticket["priority"], string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+  URGENT: "Urgent",
 };
 
 export const ticketColumns: TableColumn<Ticket>[] = [
   {
     key: "title",
-    label: "Ticket",
+    label: "Title",
     className: "font-medium text-gray-900",
   },
   {
@@ -49,7 +51,7 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "status",
     label: "Status",
     render: (value) => {
-      const status = String(value).toLowerCase() as Ticket["status"];
+      const status = String(value) as Ticket["status"];
 
       return (
         <span
@@ -64,7 +66,7 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     key: "priority",
     label: "Priority",
     render: (value) => {
-      const priority = String(value).toLowerCase() as Ticket["priority"];
+      const priority = String(value) as Ticket["priority"];
 
       return (
         <span
@@ -80,28 +82,5 @@ export const ticketColumns: TableColumn<Ticket>[] = [
     label: "Created",
     render: (value) =>
       value ? new Date(String(value)).toLocaleDateString() : "—",
-  },
-  {
-    key: "id",
-    label: "Actions",
-    render: () => (
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="rounded-md p-2 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600"
-          title="Edit"
-        >
-          <Pencil size={16} />
-        </button>
-
-        <button
-  type="button"
-  className="rounded-md p-2 text-red-500 transition hover:bg-red-50 hover:text-red-700"
-  title="Delete"
->
-  <Trash2 size={16} />
-</button>
-      </div>
-    ),
   },
 ];

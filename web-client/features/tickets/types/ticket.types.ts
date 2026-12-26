@@ -1,5 +1,5 @@
-import { Priority } from "./enums/priority";
-import { Status } from "./enums/status";
+import { PriorityEnum } from "./enums/priority";
+import { StatusEnum } from "./enums/status";
 
 export interface Ticket {
   id: string;
@@ -7,8 +7,8 @@ export interface Ticket {
   description: string | null;
   customer_name: string;
   customer_email: string;
-  status: Status;
-  priority: Priority;
+  status: StatusEnum;
+  priority: PriorityEnum;
   created_at: string;
   updated_at: string;
 }
@@ -21,9 +21,15 @@ export interface TicketPagination {
   total_pages: number;
 }
 
-export interface TicketListResponse {
-  data: TicketPagination;
+export interface ApiResponse<T> {
   success: boolean;
   error: boolean;
   message: string;
+  data: T | null;
 }
+
+export type TicketListResponse = ApiResponse<TicketPagination>;
+
+export type TicketResponse = ApiResponse<Ticket>;
+
+export type TicketDeleteResponse = ApiResponse<null>;
