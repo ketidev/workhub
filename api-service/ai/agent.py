@@ -1,12 +1,10 @@
 from pydantic_ai import Agent
-from pydantic_ai.models.openai import OpenAIResponsesModel
-from pydantic_ai.providers.openai import OpenAIProvider
-
-from ai.config import settings
-from prompts.support_agent import SUPPORT_AGENT_INSTRUCTIONS
-from client import openai_model
+from ai.prompts.support_agent import SUPPORT_AGENT_INSTRUCTIONS
+from ai.client import openai_model
+from ai.tools.tickt_tools import search_tickets
 
 agent = Agent(
     model=openai_model,
-    instructions=SUPPORT_AGENT_INSTRUCTIONS
+    instructions=SUPPORT_AGENT_INSTRUCTIONS,
+    tools=[search_tickets],
 )
