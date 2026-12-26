@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -12,10 +11,10 @@ import {
   priorityOptions,
   statusOptions,
 } from "@/features/tickets/constants/ticketSelectOptions";
-import ticketService from "@/features/tickets/services/ticket.service";
 
 import type { TicketRequest } from "@/features/tickets/types/ticket.request";
 
+import ticketFacade from "@/features/tickets/facade/ticket.facade";
 import BackButton from "@/shared/components/ui/BackButton";
 import CustomSelect from "@/shared/components/ui/CustomSelect";
 import DynamicInput from "@/shared/components/ui/Input";
@@ -30,18 +29,17 @@ export default function CreateTicketForm() {
 
   const { notify } = useNotification()
   
-  const onSubmit = async (data: TicketRequest) => {
-    try {
-      const payload: TicketRequest = { ...data };
+  const onSubmit = async (data: TicketRequest): Promise<void> => {
+    const response = await ticketFacade.createTicket(data);
 
-      await ticketService.create(payload);
-
-      methods.reset();
-      notify("Ticket updated successfully!", "success");
-      router.push("/tickets");
-    } catch (error) {
-      console.error("Failed to create ticket:", error);
+    if (response.error) {
+      notify(response.message, "error");
+      return;
     }
+
+    methods.reset();
+    notify(response.message, "success");
+    router.push("/tickets");
   };
 
   return (

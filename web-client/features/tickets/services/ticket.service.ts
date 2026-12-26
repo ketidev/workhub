@@ -28,8 +28,8 @@ class TicketService {
     return this.api.get<Ticket>(API_ENDPOINTS.tickets.byId(id));
   }
 
-  create(payload: TicketRequest): Promise<Ticket> {
-    return this.api.post<Ticket>(API_ENDPOINTS.tickets.root, payload);
+  create(payload: TicketRequest): Promise<TicketResponse> {
+    return this.api.post<TicketResponse>(API_ENDPOINTS.tickets.root, payload);
   }
 
   update(id: string, payload: UpdateTicketPayload): Promise<TicketResponse> {
